@@ -1,0 +1,77 @@
+# Highlighting rules for Docker build output (classic builder and BuildKit).
+# Install (system): copy to /usr/share/grc/conf.dockerbuild
+# Install (user):   copy to ~/.grc/conf.dockerbuild
+#
+# Then add to grc.conf (system: /etc/grc.conf, user: ~/.grc/grc.conf):
+#   ^([/\\w\\.]+\\/)?docker(\\s+[-\\w]+)*\\s+build(x)?\\b
+#   conf.dockerbuild
+
+# BuildKit prefixes (when DOCKER_BUILDKIT=1)
+regexp=^(#\\d+)\\s
+colours=bold blue
+======
+regexp=^(#\\d+\\s+\\[[^\\]]+\\])\\s
+colours=bold blue
+======
+regexp=^(#\\d+\\s+(?:DONE|CACHED))\\s
+colours=bold green
+======
+regexp=^(#\\d+\\s+(?:ERROR|FAILED))\\s
+colours=bold red
+
+======
+# Classic builder: Step lines
+regexp=^(Step)\\s+(\\d+)/(\\d+)\\s+:\\s+(.*)$
+colours=default,bold cyan,bold white,bold white,bright_white
+======
+# Classic builder: " ---> " markers
+regexp=^\\s*(--->)\\s+(Running in)\\s+([0-9a-f]{6,64})\\s*$
+colours=default,bright_black,bright_black,cyan
+======
+regexp=^\\s*(--->)\\s+(Removed intermediate container)\\s+([0-9a-f]{6,64})\\s*$
+colours=default,bright_black,bright_black,bright_black
+======
+regexp=^\\s*(--->)\\s+([0-9a-f]{6,64})\\s*$
+colours=default,bright_black,cyan
+
+======
+# Docker summary lines
+regexp=^(Successfully built)\\s+([0-9a-f]{6,64})\\s*$
+colours=bold green,green
+======
+regexp=^(Successfully tagged)\\s+(.+)$
+colours=bold green,green
+======
+regexp=^(Build time:)\\s+(.+)$
+colours=bold magenta,magenta
+======
+regexp=^(Time:)\\s+(.+)$
+colours=bold magenta,magenta
+
+======
+# Common warnings/errors in logs
+regexp=^(warning)(\\s+.+)$
+colours=bold yellow,yellow
+======
+regexp=^(W\\]\\s+wal:)(.+)$
+colours=bold yellow,yellow
+======
+regexp=^(E\\]\\s+wal:)(.+)$
+colours=bold red,red
+======
+regexp=^(error)(\\s+.+)$
+colours=bold red,red
+======
+regexp=^(ERROR:)(\\s+.+)$
+colours=bold red,red
+======
+regexp=^(failed)(\\s+.+)$
+colours=bold red,red
+
+======
+# Nice-to-have: keep prompt visible but subdued (matches your example: "master ✗" and "λ")
+regexp=^(.*\\s)([a-z0-9._-]+)\\s+(✗)\\s*$
+colours=default,default,bright_black,bold red
+======
+regexp=^λ\\s*$
+colours=bold blue
