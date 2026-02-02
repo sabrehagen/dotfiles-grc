@@ -1,0 +1,352 @@
+# Highlighting rules for Docker build output (classic builder and BuildKit).
+# Install (system): copy to /usr/share/grc/conf.dockerbuild
+# Install (user):   copy to ~/.grc/conf.dockerbuild
+#
+# Then add to grc.conf (system: /etc/grc.conf, user: ~/.grc/grc.conf):
+#   ^([/\\w\\.]+\\/)?docker(\\s+[-\\w]+)*\\s+build(x)?\\b
+#   conf.dockerbuild
+
+# BuildKit prefixes (when DOCKER_BUILDKIT=1)
+regexp=^(#\d+)\s
+colours=bold blue
+======
+regexp=^(#\d+\s+\[[^\]]+\])\s
+colours=bold blue
+======
+regexp=^(#\d+\s+(?:DONE|CACHED))\s
+colours=bold green
+======
+regexp=^(#\d+\s+(?:ERROR|FAILED))\s
+colours=bold red
+
+======
+# Classic builder: Step lines (Dockerfile directives + args)
+#
+# We color:
+# - "Step" and X/Y consistently
+# - the directive keyword (FROM/RUN/...) in a directive-specific color
+# - the directive arguments in a lighter color
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(FROM)\s+(.+)$
+colours=default,bold cyan,bold white,bold white,bold blue,bright_white
+======
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(ARG)\s+(.+)$
+colours=default,bold cyan,bold white,bold white,bold magenta,bright_white
+======
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(ENV)\s+(.+)$
+colours=default,bold cyan,bold white,bold white,bold magenta,bright_white
+======
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(RUN)\s+(.+)$
+colours=default,bold cyan,bold white,bold white,bold yellow,bright_white
+======
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(CMD)\s+(.+)$
+colours=default,bold cyan,bold white,bold white,bold green,bright_white
+======
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(ENTRYPOINT)\s+(.+)$
+colours=default,bold cyan,bold white,bold white,bold green,bright_white
+======
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(COPY)\s+(.+)$
+colours=default,bold cyan,bold white,bold white,bold blue,bright_white
+======
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(ADD)\s+(.+)$
+colours=default,bold cyan,bold white,bold white,bold blue,bright_white
+======
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(WORKDIR)\s+(.+)$
+colours=default,bold cyan,bold white,bold white,bold cyan,bright_white
+======
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(USER)\s+(.+)$
+colours=default,bold cyan,bold white,bold white,bold cyan,bright_white
+======
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(EXPOSE)\s+(.+)$
+colours=default,bold cyan,bold white,bold white,bold cyan,bright_white
+======
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(VOLUME)\s+(.+)$
+colours=default,bold cyan,bold white,bold white,bold cyan,bright_white
+======
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(LABEL)\s+(.+)$
+colours=default,bold cyan,bold white,bold white,bold magenta,bright_white
+======
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(SHELL)\s+(.+)$
+colours=default,bold cyan,bold white,bold white,bold magenta,bright_white
+======
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(STOPSIGNAL)\s+(.+)$
+colours=default,bold cyan,bold white,bold white,bold magenta,bright_white
+======
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(HEALTHCHECK)\s+(.+)$
+colours=default,bold cyan,bold white,bold white,bold magenta,bright_white
+======
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(ONBUILD)\s+(.+)$
+colours=default,bold cyan,bold white,bold white,bold magenta,bright_white
+======
+# Fallback for any other directive (avoid overriding known directives above)
+regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(?!(?:FROM|ARG|ENV|RUN|CMD|ENTRYPOINT|COPY|ADD|WORKDIR|USER|EXPOSE|VOLUME|LABEL|SHELL|STOPSIGNAL|HEALTHCHECK|ONBUILD)\b)(.+)$
+colours=default,bold cyan,bold white,bold white,bright_white
+======
+# Classic builder: " ---> " markers
+regexp=^\s*(--->)\s+(Running in)\s+([0-9a-f]{6,64})\s*$
+colours=default,bright_black,bright_black,cyan
+======
+regexp=^\s*(--->)\s+(Using cache)\s*$
+colours=default,bright_black,bold green
+======
+regexp=^\s*(--->)\s+(Removed intermediate container)\s+([0-9a-f]{6,64})\s*$
+colours=default,bright_black,bright_black,bright_black
+======
+regexp=^\s*(--->)\s+([0-9a-f]{6,64})\s*$
+colours=default,bright_black,cyan
+
+======
+# Docker summary lines
+regexp=^(Successfully built)\s+([0-9a-f]{6,64})\s*$
+colours=default,bold green,green
+======
+regexp=^(Successfully tagged)\s+(.+)$
+colours=default,bold green,green
+======
+regexp=^(Build time:)\s+(.+)$
+colours=default,bold magenta,magenta
+======
+regexp=^(Time:)\s+(.+)$
+colours=default,bold magenta,magenta
+
+======
+# Shell operators (common)
+regexp=(\s)(&&|\|\||\||;)(\s)
+colours=default,default,bold magenta,default
+======
+# Shell redirection / fd plumbing
+regexp=(\s)([0-9]*>>?|<<?|2>&1|1>&2|&>)(\s)
+colours=default,default,bold magenta,default
+======
+# Subshell / command substitution markers
+regexp=(\$\(|\)|\$\{|\}|`)+
+colours=bright_magenta
+======
+# Quotes (helps visually chunk long RUN commands)
+regexp=('([^']*)')
+colours=bright_yellow,bright_yellow
+======
+regexp=(\"([^\"]*)\")
+colours=bright_yellow,bright_yellow
+======
+# Highlight common command words (best-effort; applied anywhere)
+regexp=(^|\s|&&|\|\||;|\|)(sudo|apt-get|apt|nala|dnf|yum|apk|pacman|git|curl|wget|aria2c|tar|unzip|zip|cp|mv|rm|ln|chmod|chown|make|cmake|ninja|meson|python3|pip|pipx|yarn|node|go|cargo|bash|sh|zsh|tee|dd)(\s|$)
+colours=default,default,bold cyan,default
+======
+# Generic command highlighting at shell-segment boundaries (catches cd/touch/etc)
+# - Treats each segment start after: start-of-line / RUN / && / || / | / ;
+# - Skips leading env assignments like "FOO=bar" so the binary gets highlighted.
+regexp=(^|\bRUN\s+|&&\s+|\|\|\s+|\|\s+|;\s+)(?:[A-Za-z_][A-Za-z0-9_]*=[^\s]+\s+)*([A-Za-z0-9_./+-]+)\b
+colours=unchanged,unchanged,bold cyan
+======
+# git subcommands (highlight the verb like clone/config/checkout/etc)
+regexp=(\bgit\b)(\s+)(clone|checkout|switch|config|fetch|pull|push|rev-parse|describe|tag|submodule|status|diff|log|reset|add|commit|merge|rebase|cherry-pick)\b
+colours=default,bold cyan,default,bold blue
+======
+# Package manager command parsing (best-effort): highlight pkgs as a block until next &&
+# Matches things like:
+#   nala install -y pkg1 pkg2 && ...
+#   apt-get install -y -qq pkg1 pkg2
+regexp=(^|[;&|()]\s*|\s)((?:apt-get|apt|nala))(\s+(?:-[A-Za-z0-9]+|--[A-Za-z0-9][A-Za-z0-9_-]*(?:=[^\s]+)?))*\s+(install|remove|purge|autoremove)\b(\s+(?:-[A-Za-z0-9]+|--[A-Za-z0-9][A-Za-z0-9_-]*(?:=[^\s]+)?))*\s+((?:[A-Za-z0-9][A-Za-z0-9+.:~_-]*\s+)*[A-Za-z0-9][A-Za-z0-9+.:~_-]*)(?=\s*(?:&&|$))
+colours=default,default,bold cyan,bright_magenta,bold yellow,bright_magenta,bold green
+======
+# Update/upgrade-like commands (no package list)
+regexp=(^|[;&|()]\s*|\s)((?:apt-get|apt|nala))(\s+(?:-[A-Za-z0-9]+|--[A-Za-z0-9][A-Za-z0-9_-]*(?:=[^\s]+)?))*\s+(update|upgrade|dist-upgrade)\b(\s+(?:-[A-Za-z0-9]+|--[A-Za-z0-9][A-Za-z0-9_-]*(?:=[^\s]+)?))*\s*(?=\s*(?:&&|$))
+colours=default,default,bold cyan,bright_magenta,bold yellow,bright_magenta
+======
+# Debian/Ubuntu-ish package tokens (best-effort; helps `nala/apt-get install` lines)
+# - libcurl4-openssl-dev, docbook-xsl-ns, desktop-file-utils, etc.
+regexp=(^|\s)([a-z0-9][a-z0-9+.-]*-[a-z0-9][a-z0-9+.-]*(?::[a-z0-9]+)?)(\s|$)
+colours=default,default,bold green,default
+======
+# - libfoo / libfoo:amd64 / libfoo-dev (also catches some non-dashed libs)
+regexp=(^|\s)(lib[a-z0-9][a-z0-9+.-]*(?::[a-z0-9]+)?)(\s|$)
+colours=default,default,bright_green,default
+======
+# Variable expansions: $FOO or ${FOO}
+regexp=(\$\{?[A-Za-z_][A-Za-z0-9_]*\}?)
+colours=bright_cyan
+======
+# Common warnings/errors in logs
+regexp=^(warning)(\s+.+)$
+colours=bold yellow,yellow
+======
+regexp=^(W\]\s+wal:)(.+)$
+colours=bold yellow,yellow
+======
+regexp=^(E\]\s+wal:)(.+)$
+colours=bold red,red
+======
+regexp=^(error)(\s+.+)$
+colours=bold red,red
+======
+regexp=^(ERROR:)(\s+.+)$
+colours=default,bold red,red
+======
+regexp=^(failed)(\s+.+)$
+colours=bold red,red
+
+======
+# Nice-to-have: keep prompt visible but subdued (matches your example: "master ✗" and "λ")
+regexp=^(.*\s)([a-z0-9._-]+)\s+(✗)\s*$
+colours=default,default,bright_black,bold red
+======
+regexp=^λ\s*$
+colours=bold blue
+
+======
+# Common-ish matchers (best-effort) for things appearing in Dockerfile args / RUN commands
+# URLs
+regexp=(https?://[A-Za-z0-9./_%?#=&:+@~-]+)
+colours=bright_cyan
+======
+# File paths (absolute-ish) like /etc/foo or /usr/local/bin (avoid matching URLs like //example.com and ratios like /118)
+regexp=(/(?!/)[A-Za-z][^\s\"']*)
+colours=blue
+======
+# Flags like --foo or -abc
+regexp=(\s)(--?[A-Za-z0-9][A-Za-z0-9_-]*)(\b)
+colours=default,default,bright_magenta,default
+======
+# Hex-ish IDs and digests
+regexp=\b([0-9a-f]{7,64})\b
+colours=bright_black,cyan
+
+======
+# Git / vcsh noise that shows up during builds / dotfiles steps
+# "Initialized empty Git repository in …"
+regexp=^(Initialized empty Git repository in)\s+(.+)$
+colours=default,bold green,green
+======
+regexp=^(Reinitialized existing Git repository in)\s+(.+)$
+colours=default,bold yellow,yellow
+======
+# vcsh/csh info lines about remote branches (handle whitespace + quoted/unquoted branch)
+regexp=^\s*(vcsh|csh):\s+(info:)\s+(remote branch)\s+'([^']+)'\s+(empty|found)\b.*$
+colours=default,bright_black,bright_black,bright_black,bright_cyan,bold yellow
+======
+regexp=^\s*(vcsh|csh):\s+(info:)\s+(remote branch)\s+([A-Za-z0-9._/-]+)\s+(empty|found)\b.*$
+colours=default,bright_black,bright_black,bright_black,bright_cyan,bold yellow
+======
+# git checkout output
+regexp=^\s*(Switched to a new branch)\s+'([^']+)'\s*$
+colours=default,bold green,bright_cyan
+
+======
+# vcsh sourcing overlays
+regexp=^\s*(vcsh):\s+(info:)\s+(sourcing)\s+'([^']+)'\s*$
+colours=default,bright_black,bright_black,bright_black,bright_cyan
+
+======
+# git fetch output lines
+#   * branch            master     -> FETCH_HEAD
+regexp=^\s*(\*)\s+(branch)\s+([A-Za-z0-9._/-]+)\s+(->)\s+([A-Za-z0-9._/-]+)\s*$
+colours=default,bright_black,bright_black,bright_cyan,bold magenta,bright_black,bright_white
+======
+#   * [new branch]      master     -> origin/master
+regexp=^\s*(\*)\s+(\[new branch\])\s+([A-Za-z0-9._/-]+)\s+(->)\s+([A-Za-z0-9._/-]+)\s*$
+colours=default,bright_black,bold green,bright_cyan,bold magenta,bright_black,bright_white
+
+======
+# Package download progress (e.g. nala/apt output)
+regexp=^(Starting Download:)\s+(.+)$
+colours=default,bold cyan,cyan
+======
+regexp=^(Download Complete:)\s+(.+)$
+colours=default,bold green,green
+
+======
+# Summary blocks (nala/apt)
+regexp=^\s*(=+)\s*$
+colours=default,bright_black
+======
+regexp=^\s*(Summary)\s*$
+colours=default,bold cyan
+======
+regexp=^\s*(Install)\s+([0-9]+)\s+(Packages)\s*$
+colours=default,bold cyan,bright_yellow,cyan
+======
+regexp=^\s*(Total download size)\s+([0-9]+[.,]?[0-9]*)\s*(Bytes|B|KB|K|MB|GB|TB)\s*$
+colours=default,bold cyan,bright_yellow,bright_yellow
+======
+regexp=^\s*(Disk space required)\s+([0-9]+[.,]?[0-9]*)\s*(Bytes|B|KB|K|MB|GB|TB)\s*$
+colours=default,bold magenta,bright_yellow,bright_yellow
+
+======
+# File sizes (reused idea from /usr/share/grc/conf.dockerimages)
+# Matches: "27 KB", "4.8 MB", "1.0 GB", "0 Bytes"
+regexp=(^|\s)(\d+[.,]?\d*)\s*(Bytes|B|KB|K|MB|GB|TB)(\b)
+colours=default,default,bright_yellow,bright_yellow,default
+
+======
+# dpkg/apt install progress (common during apt-get / nala installs)
+regexp=^\s*(Selecting previously unselected package)\s+([A-Za-z0-9+.:~_-]+)\.\s*$
+colours=default,bold cyan,bright_cyan
+======
+regexp=^\s*(Preparing to unpack)\s+(\.\.\./\S+)\s+\.\.\.\s*$
+colours=default,bold cyan,blue
+======
+regexp=^\s*(Unpacking)\s+([A-Za-z0-9+.:~_-]+)\s+\(([^)]+)\)\s+\.\.\.\s*$
+colours=default,bold cyan,bright_cyan,bright_yellow
+======
+regexp=^\s*(Setting up)\s+([A-Za-z0-9+.:~_-]+)\s+\(([^)]+)\)\s+\.\.\.\s*$
+colours=default,bold green,bright_cyan,bright_yellow
+======
+regexp=^\s*(Processing triggers for)\s+([A-Za-z0-9+.:~_-]+)\s+\(([^)]+)\)\s+\.\.\.\s*$
+colours=default,bold magenta,bright_cyan,bright_yellow
+
+======
+# Misc recurring install/build chatter (best-effort)
+regexp=^(debconf:)\s+(.+)$
+colours=default,bold yellow,yellow
+======
+regexp=^(tl-paper:)\s+(.+)$
+colours=default,bright_magenta,magenta
+======
+regexp=^(update-alternatives:)\s+(.+)$
+colours=default,bright_magenta,magenta
+======
+regexp=^(No JRE found\.)\s*(.*)$
+colours=default,bold yellow,yellow
+======
+regexp=^(Running)\s+(.+?)(\.\.\.)\s+(done\.)$
+colours=default,bold cyan,cyan,default,bold green
+======
+regexp=^(Finished Successfully)\s*$
+colours=bold green
+======
+regexp=^(Cloning into)\s+'([^']+)'\.\.\.\s*$
+colours=default,bold cyan,bright_cyan
+======
+regexp=^(configure:)\s+(.+)$
+colours=default,bright_magenta,magenta
+======
+regexp=^\s*(checking)\s+(.+?)\s*(\.\.\.)\s*(?:\((cached)\)\s*)?(yes|no|none needed|[A-Za-z0-9_./-]+)\s*$
+colours=default,bold blue,blue,default,bright_black,bright_white
+======
+regexp=^(config\.status:)\s+(.+)$
+colours=default,bright_magenta,magenta
+======
+# make/build lines like: "    CC foo.o" / "    GEN bar.h"
+regexp=^(\s*)(CC|CXX|LD|AR|AS|GEN)\s+(.+)$
+colours=default,default,bold cyan,bright_white
+======
+# Bullet-style build notes: "    * new build flags"
+regexp=^(\s*)\*\s+(.+)$
+colours=default,default,bright_black
+
+======
+# apt/dpkg removal output
+regexp=^\s*(Removing)\s+([A-Za-z0-9+.:~_-]+)\s+\(([^)]+)\)\s+\.\.\.\s*$
+colours=default,bold red,bright_cyan,bright_yellow
+======
+# perl sax parser updates
+regexp=^\s*(update-perl-sax-parsers:)\s+(.+)$
+colours=default,bold magenta,magenta
+
+======
+# dpkg database / purge lines
+regexp=^\s*\((Reading database)\s+\.\.\.\s+([0-9]+)\s+files\s+and\s+directories\s+currently\s+installed\.\)\s*$
+colours=default,bold cyan,bright_yellow
+======
+regexp=^\s*(Purging configuration files for)\s+([A-Za-z0-9+.:~_-]+)\s+\(([^)]+)\)\s+\.\.\.\s*$
+colours=default,bold red,bright_cyan,bright_yellow
