@@ -6,18 +6,62 @@
 #   ^([/\\w\\.]+\\/)?docker(\\s+[-\\w]+)*\\s+build(x)?\\b
 #   conf.dockerbuild
 
-# BuildKit prefixes (when DOCKER_BUILDKIT=1)
+# BuildKit prefixes and status lines (--progress plain)
 regexp=^(#\d+)\s
-colours=bold blue
+colours=unchanged,bold blue
 ======
-regexp=^(#\d+\s+\[[^\]]+\])\s
-colours=bold blue
+regexp=^(#\d+)\s+(\d+(?:\.\d+)?)\s
+colours=unchanged,blue,bright_black
 ======
-regexp=^(#\d+\s+(?:DONE|CACHED))\s
-colours=bold green
+regexp=^(#\d+)\s+(building with)\s+(.+)$
+colours=unchanged,bold blue,cyan,unchanged
 ======
-regexp=^(#\d+\s+(?:ERROR|FAILED))\s
-colours=bold red
+regexp=^(#\d+)\s+(DONE)(?:\s+([0-9.]+s))?$
+colours=unchanged,bold blue,bold green,bright_black
+count=stop
+======
+regexp=^(#\d+)\s+(CACHED)$
+colours=unchanged,bold blue,bold green
+count=stop
+======
+regexp=^(#\d+)\s+(CANCELED)$
+colours=unchanged,bold blue,bold yellow
+count=stop
+======
+regexp=^(#\d+)\s+(WARN:)\s*(.*)$
+colours=unchanged,bold blue,bold yellow,yellow
+count=stop
+======
+regexp=^(#\d+)\s+(ERROR:|FAILED:?)\s*(.*)$
+colours=unchanged,bold blue,bold red,red
+count=stop
+======
+regexp=^(#\d+)\s+(\[[^\]]+\])\s+(FROM|COPY|ADD)\s+(.+)$
+colours=unchanged,bold blue,bold cyan,bold blue,bright_white
+======
+regexp=^(#\d+)\s+(\[[^\]]+\])\s+(ARG|ENV|LABEL|SHELL|STOPSIGNAL|HEALTHCHECK|ONBUILD)\s+(.+)$
+colours=unchanged,bold blue,bold cyan,bold magenta,bright_white
+======
+regexp=^(#\d+)\s+(\[[^\]]+\])\s+(RUN)\s+(.+)$
+colours=unchanged,bold blue,bold cyan,bold yellow,bright_white
+======
+regexp=^(#\d+)\s+(\[[^\]]+\])\s+(CMD|ENTRYPOINT)\s+(.+)$
+colours=unchanged,bold blue,bold cyan,bold green,bright_white
+======
+regexp=^(#\d+)\s+(\[[^\]]+\])\s+(WORKDIR|USER|EXPOSE|VOLUME)\s+(.+)$
+colours=unchanged,bold blue,bold cyan,bold cyan,bright_white
+======
+regexp=^(#\d+)\s+(\[[^\]]+\])\s+(?!(?:FROM|ARG|ENV|RUN|CMD|ENTRYPOINT|COPY|ADD|WORKDIR|USER|EXPOSE|VOLUME|LABEL|SHELL|STOPSIGNAL|HEALTHCHECK|ONBUILD)\b)(.+)$
+colours=unchanged,bold blue,bold cyan,bright_white
+======
+regexp=^(#\d+)\s+(exporting to image|naming to\s+.+|unpacking to\s+.+)$
+colours=unchanged,bold blue,bold cyan
+======
+regexp=^(#\d+)\s+(transferring [^:]+:|exporting layers|writing image|resolving|resolve|extracting|loading|pulling)(.*)$
+colours=unchanged,bold blue,cyan,unchanged
+======
+regexp=^(#\d+)\s+.*(\bdone)$
+colours=unchanged,unchanged,bold green
 
 ======
 # Classic builder: Step lines (Dockerfile directives + args)
@@ -167,23 +211,23 @@ regexp=(\$\{?[A-Za-z_][A-Za-z0-9_]*\}?)
 colours=bright_cyan
 ======
 # Common warnings/errors in logs
-regexp=^(warning)(\s+.+)$
-colours=bold yellow,yellow
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(warning)(\s+.+)$
+colours=unchanged,bold yellow,yellow
 ======
-regexp=^(W\]\s+wal:)(.+)$
-colours=bold yellow,yellow
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(W\]\s+wal:)(.+)$
+colours=unchanged,bold yellow,yellow
 ======
-regexp=^(E\]\s+wal:)(.+)$
-colours=bold red,red
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(E\]\s+wal:)(.+)$
+colours=unchanged,bold red,red
 ======
-regexp=^(error)(\s+.+)$
-colours=bold red,red
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(error)(\s+.+)$
+colours=unchanged,bold red,red
 ======
-regexp=^(ERROR:)(\s+.+)$
-colours=default,bold red,red
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(ERROR:)(\s+.+)$
+colours=unchanged,bold red,red
 ======
-regexp=^(failed)(\s+.+)$
-colours=bold red,red
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(failed)(\s+.+)$
+colours=unchanged,bold red,red
 
 ======
 # Nice-to-have: keep prompt visible but subdued (matches your example: "master ✗" and "λ")
@@ -214,62 +258,62 @@ colours=bright_black,cyan
 ======
 # Git / vcsh noise that shows up during builds / dotfiles steps
 # "Initialized empty Git repository in …"
-regexp=^(Initialized empty Git repository in)\s+(.+)$
-colours=default,bold green,green
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(Initialized empty Git repository in)\s+(.+)$
+colours=unchanged,bold green,green
 ======
-regexp=^(Reinitialized existing Git repository in)\s+(.+)$
-colours=default,bold yellow,yellow
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(Reinitialized existing Git repository in)\s+(.+)$
+colours=unchanged,bold yellow,yellow
 ======
 # vcsh/csh info lines about remote branches (handle whitespace + quoted/unquoted branch)
-regexp=^\s*(vcsh|csh):\s+(info:)\s+(remote branch)\s+'([^']+)'\s+(empty|found)\b.*$
-colours=default,bright_black,bright_black,bright_black,bright_cyan,bold yellow
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(vcsh|csh):\s+(info:)\s+(remote branch)\s+'([^']+)'\s+(empty|found)\b.*$
+colours=unchanged,bright_black,bright_black,bright_black,bright_cyan,bold yellow
 ======
-regexp=^\s*(vcsh|csh):\s+(info:)\s+(remote branch)\s+([A-Za-z0-9._/-]+)\s+(empty|found)\b.*$
-colours=default,bright_black,bright_black,bright_black,bright_cyan,bold yellow
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(vcsh|csh):\s+(info:)\s+(remote branch)\s+([A-Za-z0-9._/-]+)\s+(empty|found)\b.*$
+colours=unchanged,bright_black,bright_black,bright_black,bright_cyan,bold yellow
 ======
 # git checkout output
-regexp=^\s*(Switched to a new branch)\s+'([^']+)'\s*$
-colours=default,bold green,bright_cyan
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(Switched to a new branch)\s+'([^']+)'\s*$
+colours=unchanged,bold green,bright_cyan
 
 ======
 # vcsh sourcing overlays
-regexp=^\s*(vcsh):\s+(info:)\s+(sourcing)\s+'([^']+)'\s*$
-colours=default,bright_black,bright_black,bright_black,bright_cyan
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(vcsh):\s+(info:)\s+(sourcing)\s+'([^']+)'\s*$
+colours=unchanged,bright_black,bright_black,bright_black,bright_cyan
 
 ======
 # git fetch output lines
 #   * branch            master     -> FETCH_HEAD
-regexp=^\s*(\*)\s+(branch)\s+([A-Za-z0-9._/-]+)\s+(->)\s+([A-Za-z0-9._/-]+)\s*$
-colours=default,bright_black,bright_black,bright_cyan,bold magenta,bright_black,bright_white
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(\*)\s+(branch)\s+([A-Za-z0-9._/-]+)\s+(->)\s+([A-Za-z0-9._/-]+)\s*$
+colours=unchanged,bright_black,bright_black,bright_cyan,bold magenta,bright_white
 ======
 #   * [new branch]      master     -> origin/master
-regexp=^\s*(\*)\s+(\[new branch\])\s+([A-Za-z0-9._/-]+)\s+(->)\s+([A-Za-z0-9._/-]+)\s*$
-colours=default,bright_black,bold green,bright_cyan,bold magenta,bright_black,bright_white
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(\*)\s+(\[new branch\])\s+([A-Za-z0-9._/-]+)\s+(->)\s+([A-Za-z0-9._/-]+)\s*$
+colours=unchanged,bright_black,bold green,bright_cyan,bold magenta,bright_white
 
 ======
 # Package download progress (e.g. nala/apt output)
-regexp=^(Starting Download:)\s+(.+)$
-colours=default,bold cyan,cyan
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(Starting Download:)\s+(.+)$
+colours=unchanged,bold cyan,cyan
 ======
-regexp=^(Download Complete:)\s+(.+)$
-colours=default,bold green,green
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(Download Complete:)\s+(.+)$
+colours=unchanged,bold green,green
 
 ======
 # Summary blocks (nala/apt)
-regexp=^\s*(=+)\s*$
-colours=default,bright_black
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(=+)\s*$
+colours=unchanged,bright_black
 ======
-regexp=^\s*(Summary)\s*$
-colours=default,bold cyan
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(Summary)\s*$
+colours=unchanged,bold cyan
 ======
-regexp=^\s*(Install)\s+([0-9]+)\s+(Packages)\s*$
-colours=default,bold cyan,bright_yellow,cyan
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(Install)\s+([0-9]+)\s+(Packages)\s*$
+colours=unchanged,bold cyan,bright_yellow,cyan
 ======
-regexp=^\s*(Total download size)\s+([0-9]+[.,]?[0-9]*)\s*(Bytes|B|KB|K|MB|GB|TB)\s*$
-colours=default,bold cyan,bright_yellow,bright_yellow
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(Total download size)\s+([0-9]+[.,]?[0-9]*)\s*(Bytes|B|KB|K|MB|GB|TB)\s*$
+colours=unchanged,bold cyan,bright_yellow,bright_yellow
 ======
-regexp=^\s*(Disk space required)\s+([0-9]+[.,]?[0-9]*)\s*(Bytes|B|KB|K|MB|GB|TB)\s*$
-colours=default,bold magenta,bright_yellow,bright_yellow
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(Disk space required)\s+([0-9]+[.,]?[0-9]*)\s*(Bytes|B|KB|K|MB|GB|TB)\s*$
+colours=unchanged,bold magenta,bright_yellow,bright_yellow
 
 ======
 # File sizes (reused idea from /usr/share/grc/conf.dockerimages)
@@ -279,74 +323,74 @@ colours=default,default,bright_yellow,bright_yellow,default
 
 ======
 # dpkg/apt install progress (common during apt-get / nala installs)
-regexp=^\s*(Selecting previously unselected package)\s+([A-Za-z0-9+.:~_-]+)\.\s*$
-colours=default,bold cyan,bright_cyan
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(Selecting previously unselected package)\s+([A-Za-z0-9+.:~_-]+)\.\s*$
+colours=unchanged,bold cyan,bright_cyan
 ======
-regexp=^\s*(Preparing to unpack)\s+(\.\.\./\S+)\s+\.\.\.\s*$
-colours=default,bold cyan,blue
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(Preparing to unpack)\s+(\.\.\./\S+)\s+\.\.\.\s*$
+colours=unchanged,bold cyan,blue
 ======
-regexp=^\s*(Unpacking)\s+([A-Za-z0-9+.:~_-]+)\s+\(([^)]+)\)\s+\.\.\.\s*$
-colours=default,bold cyan,bright_cyan,bright_yellow
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(Unpacking)\s+([A-Za-z0-9+.:~_-]+)\s+\(([^)]+)\)\s+\.\.\.\s*$
+colours=unchanged,bold cyan,bright_cyan,bright_yellow
 ======
-regexp=^\s*(Setting up)\s+([A-Za-z0-9+.:~_-]+)\s+\(([^)]+)\)\s+\.\.\.\s*$
-colours=default,bold green,bright_cyan,bright_yellow
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(Setting up)\s+([A-Za-z0-9+.:~_-]+)\s+\(([^)]+)\)\s+\.\.\.\s*$
+colours=unchanged,bold green,bright_cyan,bright_yellow
 ======
-regexp=^\s*(Processing triggers for)\s+([A-Za-z0-9+.:~_-]+)\s+\(([^)]+)\)\s+\.\.\.\s*$
-colours=default,bold magenta,bright_cyan,bright_yellow
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(Processing triggers for)\s+([A-Za-z0-9+.:~_-]+)\s+\(([^)]+)\)\s+\.\.\.\s*$
+colours=unchanged,bold magenta,bright_cyan,bright_yellow
 
 ======
 # Misc recurring install/build chatter (best-effort)
-regexp=^(debconf:)\s+(.+)$
-colours=default,bold yellow,yellow
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(debconf:)\s+(.+)$
+colours=unchanged,bold yellow,yellow
 ======
-regexp=^(tl-paper:)\s+(.+)$
-colours=default,bright_magenta,magenta
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(tl-paper:)\s+(.+)$
+colours=unchanged,bright_magenta,magenta
 ======
-regexp=^(update-alternatives:)\s+(.+)$
-colours=default,bright_magenta,magenta
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(update-alternatives:)\s+(.+)$
+colours=unchanged,bright_magenta,magenta
 ======
-regexp=^(No JRE found\.)\s*(.*)$
-colours=default,bold yellow,yellow
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(No JRE found\.)\s*(.*)$
+colours=unchanged,bold yellow,yellow
 ======
-regexp=^(Running)\s+(.+?)(\.\.\.)\s+(done\.)$
-colours=default,bold cyan,cyan,default,bold green
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(Running)\s+(.+?)(\.\.\.)\s+(done\.)$
+colours=unchanged,bold cyan,cyan,default,bold green
 ======
-regexp=^(Finished Successfully)\s*$
-colours=bold green
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(Finished Successfully)\s*$
+colours=unchanged,bold green
 ======
-regexp=^(Cloning into)\s+'([^']+)'\.\.\.\s*$
-colours=default,bold cyan,bright_cyan
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(Cloning into)\s+'([^']+)'\.\.\.\s*$
+colours=unchanged,bold cyan,bright_cyan
 ======
-regexp=^(configure:)\s+(.+)$
-colours=default,bright_magenta,magenta
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(configure:)\s+(.+)$
+colours=unchanged,bright_magenta,magenta
 ======
-regexp=^\s*(checking)\s+(.+?)\s*(\.\.\.)\s*(?:\((cached)\)\s*)?(yes|no|none needed|[A-Za-z0-9_./-]+)\s*$
-colours=default,bold blue,blue,default,bright_black,bright_white
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(checking)\s+(.+?)\s*(\.\.\.)\s*(?:\((cached)\)\s*)?(yes|no|none needed|[A-Za-z0-9_./-]+)\s*$
+colours=unchanged,bold blue,blue,default,bright_black,bright_white
 ======
-regexp=^(config\.status:)\s+(.+)$
-colours=default,bright_magenta,magenta
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(config\.status:)\s+(.+)$
+colours=unchanged,bright_magenta,magenta
 ======
 # make/build lines like: "    CC foo.o" / "    GEN bar.h"
-regexp=^(\s*)(CC|CXX|LD|AR|AS|GEN)\s+(.+)$
-colours=default,default,bold cyan,bright_white
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(\s*)(CC|CXX|LD|AR|AS|GEN)\s+(.+)$
+colours=unchanged,unchanged,bold cyan,bright_white
 ======
 # Bullet-style build notes: "    * new build flags"
-regexp=^(\s*)\*\s+(.+)$
-colours=default,default,bright_black
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(\s*)\*\s+(.+)$
+colours=unchanged,unchanged,bright_black
 
 ======
 # apt/dpkg removal output
-regexp=^\s*(Removing)\s+([A-Za-z0-9+.:~_-]+)\s+\(([^)]+)\)\s+\.\.\.\s*$
-colours=default,bold red,bright_cyan,bright_yellow
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(Removing)\s+([A-Za-z0-9+.:~_-]+)\s+\(([^)]+)\)\s+\.\.\.\s*$
+colours=unchanged,bold red,bright_cyan,bright_yellow
 ======
 # perl sax parser updates
-regexp=^\s*(update-perl-sax-parsers:)\s+(.+)$
-colours=default,bold magenta,magenta
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(update-perl-sax-parsers:)\s+(.+)$
+colours=unchanged,bold magenta,magenta
 
 ======
 # dpkg database / purge lines
-regexp=^\s*\((Reading database)\s+\.\.\.\s+([0-9]+)\s+files\s+and\s+directories\s+currently\s+installed\.\)\s*$
-colours=default,bold cyan,bright_yellow
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*\((Reading database)\s+\.\.\.\s+([0-9]+)\s+files\s+and\s+directories\s+currently\s+installed\.\)\s*$
+colours=unchanged,bold cyan,bright_yellow
 ======
-regexp=^\s*(Purging configuration files for)\s+([A-Za-z0-9+.:~_-]+)\s+\(([^)]+)\)\s+\.\.\.\s*$
-colours=default,bold red,bright_cyan,bright_yellow
+regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?\s*(Purging configuration files for)\s+([A-Za-z0-9+.:~_-]+)\s+\(([^)]+)\)\s+\.\.\.\s*$
+colours=unchanged,bold red,bright_cyan,bright_yellow
