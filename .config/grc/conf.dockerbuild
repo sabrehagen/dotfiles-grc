@@ -1,10 +1,4 @@
-# Highlighting rules for Docker build output (classic builder and BuildKit).
-# Install (system): copy to /usr/share/grc/conf.dockerbuild
-# Install (user):   copy to ~/.grc/conf.dockerbuild
-#
-# Then add to grc.conf (system: /etc/grc.conf, user: ~/.grc/grc.conf):
-#   ^([/\\w\\.]+\\/)?docker(\\s+[-\\w]+)*\\s+build(x)?\\b
-#   conf.dockerbuild
+# Highlighting rules for Docker BuildKit (--progress plain) output.
 
 # BuildKit prefixes and status lines (--progress plain)
 regexp=^(#\d+)\s
@@ -64,88 +58,7 @@ regexp=^(#\d+)\s+.*(\bdone)$
 colours=unchanged,unchanged,bold green
 
 ======
-# Classic builder: Step lines (Dockerfile directives + args)
-#
-# We color:
-# - "Step" and X/Y consistently
-# - the directive keyword (FROM/RUN/...) in a directive-specific color
-# - the directive arguments in a lighter color
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(FROM)\s+(.+)$
-colours=default,bold cyan,bold white,bold white,bold blue,bright_white
-======
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(ARG)\s+(.+)$
-colours=default,bold cyan,bold white,bold white,bold magenta,bright_white
-======
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(ENV)\s+(.+)$
-colours=default,bold cyan,bold white,bold white,bold magenta,bright_white
-======
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(RUN)\s+(.+)$
-colours=default,bold cyan,bold white,bold white,bold yellow,bright_white
-======
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(CMD)\s+(.+)$
-colours=default,bold cyan,bold white,bold white,bold green,bright_white
-======
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(ENTRYPOINT)\s+(.+)$
-colours=default,bold cyan,bold white,bold white,bold green,bright_white
-======
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(COPY)\s+(.+)$
-colours=default,bold cyan,bold white,bold white,bold blue,bright_white
-======
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(ADD)\s+(.+)$
-colours=default,bold cyan,bold white,bold white,bold blue,bright_white
-======
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(WORKDIR)\s+(.+)$
-colours=default,bold cyan,bold white,bold white,bold cyan,bright_white
-======
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(USER)\s+(.+)$
-colours=default,bold cyan,bold white,bold white,bold cyan,bright_white
-======
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(EXPOSE)\s+(.+)$
-colours=default,bold cyan,bold white,bold white,bold cyan,bright_white
-======
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(VOLUME)\s+(.+)$
-colours=default,bold cyan,bold white,bold white,bold cyan,bright_white
-======
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(LABEL)\s+(.+)$
-colours=default,bold cyan,bold white,bold white,bold magenta,bright_white
-======
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(SHELL)\s+(.+)$
-colours=default,bold cyan,bold white,bold white,bold magenta,bright_white
-======
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(STOPSIGNAL)\s+(.+)$
-colours=default,bold cyan,bold white,bold white,bold magenta,bright_white
-======
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(HEALTHCHECK)\s+(.+)$
-colours=default,bold cyan,bold white,bold white,bold magenta,bright_white
-======
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(ONBUILD)\s+(.+)$
-colours=default,bold cyan,bold white,bold white,bold magenta,bright_white
-======
-# Fallback for any other directive (avoid overriding known directives above)
-regexp=^(Step)\s+(\d+)/(\d+)\s+:\s+(?!(?:FROM|ARG|ENV|RUN|CMD|ENTRYPOINT|COPY|ADD|WORKDIR|USER|EXPOSE|VOLUME|LABEL|SHELL|STOPSIGNAL|HEALTHCHECK|ONBUILD)\b)(.+)$
-colours=default,bold cyan,bold white,bold white,bright_white
-======
-# Classic builder: " ---> " markers
-regexp=^\s*(--->)\s+(Running in)\s+([0-9a-f]{6,64})\s*$
-colours=default,bright_black,bright_black,cyan
-======
-regexp=^\s*(--->)\s+(Using cache)\s*$
-colours=default,bright_black,bold green
-======
-regexp=^\s*(--->)\s+(Removed intermediate container)\s+([0-9a-f]{6,64})\s*$
-colours=default,bright_black,bright_black,bright_black
-======
-regexp=^\s*(--->)\s+([0-9a-f]{6,64})\s*$
-colours=default,bright_black,cyan
-
-======
-# Docker summary lines
-regexp=^(Successfully built)\s+([0-9a-f]{6,64})\s*$
-colours=default,bold green,green
-======
-regexp=^(Successfully tagged)\s+(.+)$
-colours=default,bold green,green
-======
+# Build summary lines
 regexp=^(Build time:)\s+(.+)$
 colours=default,bold magenta,magenta
 ======
@@ -228,14 +141,6 @@ colours=unchanged,bold red,red
 ======
 regexp=^(?:#\d+\s+\d+(?:\.\d+)?\s+)?(failed)(\s+.+)$
 colours=unchanged,bold red,red
-
-======
-# Nice-to-have: keep prompt visible but subdued (matches your example: "master ✗" and "λ")
-regexp=^(.*\s)([a-z0-9._-]+)\s+(✗)\s*$
-colours=default,default,bright_black,bold red
-======
-regexp=^λ\s*$
-colours=bold blue
 
 ======
 # Common-ish matchers (best-effort) for things appearing in Dockerfile args / RUN commands
